@@ -20,39 +20,18 @@ const styleDefault = {
   },
   type: "g",
 };
-const styleHeader = {
+const styleNumber = {
   font: {
-    size: 12,
+    size: 12
   },
-  border: {
-    // §18.8.4 border (Border)
-    bottom: {
-      style: "thin",
-      color: "black",
-    },
-  },
-  numberFormat: "n",
-};
-
+  type: "n",
+}
 const styleCurrency = {
   font: {
     size: 12,
   },
-  numberFormat: "$#,##0.00;[Red]-$#,##0.00",
-};
-const stylePercentage = {
-  font: {
-    color: "#000000",
-    size: 12,
-  },
-  numberFormat: "#0.00%",
-};
-const stylePercentageDown = {
-  font: {
-    color: "#FF0000",
-    size: 12,
-  },
-  numberFormat: "#0.00%",
+  type: 'n',
+  numberFormat: "0.00",
 };
 const styleDate = {
   font: {
@@ -67,7 +46,7 @@ const colData = [
   {
     name: "Volume",
     ref: "volume",
-    style: styleDefault,
+    style: styleNumber,
     width: 1,
   },
   {
@@ -93,13 +72,13 @@ const colData = [
     name: "Price",
     nameAbove: "Stock",
     ref: (o: any) => o.price,
-    style: styleDefault,
+    style: styleCurrency,
     width: 1,
   },
   {
     name: "Strike",
     ref: "strike",
-    style: styleDefault,
+    style: styleCurrency,
     width: 1,
   },
   {
@@ -114,13 +93,13 @@ const colData = [
   {
     name: "Bid",
     ref: "bid",
-    style: styleDefault,
+    style: styleCurrency,
     width: 1,
   },
   {
     name: "Ask",
     ref: "ask",
-    style: styleDefault,
+    style: styleCurrency,
     width: 1,
   },
 ];
@@ -166,17 +145,21 @@ function generateSpreadsheet(
       });
     }
   });
+  console.log(optionsCache)
 
   optionsCache.forEach((company) => {
     // Calls
     callOrPut = "Call";
-    company.calls.forEach((option: any) => {
+    company.calls
+    .filter((option: any) => option.strike >  company.price)
+    .forEach((option: any) => {
       colData.forEach((col, colOffset) => {
         let r = col.ref;
         let val = typeof r === "string" ? option[r] : r(company);
         const numFormat =
           "numberFormat" in col.style ? col.style.numberFormat : null;
         if (val !== undefined) {
+          console.log({ val, t: col.style.type, col, numFormat})
           XLSX.utils.sheet_add_aoa(
             callsSheet,
             [
@@ -202,7 +185,9 @@ function generateSpreadsheet(
 
     // Puts
     callOrPut = "Put";
-    company.puts.forEach((option: any) => {
+    company.puts
+    .filter((option: any) => option.strike < company.price)
+    .forEach((option: any) => {
       colData.forEach((col, colOffset) => {
         let r = col.ref;
         let val = typeof r === "string" ? option[r] : r(company);

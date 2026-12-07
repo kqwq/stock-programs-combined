@@ -152,6 +152,7 @@ function generateSpreadsheet(
     callOrPut = "Call";
     company.calls
     .filter((option: any) => option.strike >  company.price)
+    .filter((option: any) => option.bid > 0.1)
     .forEach((option: any) => {
       colData.forEach((col, colOffset) => {
         let r = col.ref;
@@ -187,6 +188,7 @@ function generateSpreadsheet(
     callOrPut = "Put";
     company.puts
     .filter((option: any) => option.strike < company.price)
+    .filter((option: any) => option.bid > 0.1)
     .forEach((option: any) => {
       colData.forEach((col, colOffset) => {
         let r = col.ref;
